@@ -3,98 +3,105 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Winds of Sakura — Japanese Wuxia Web Game</title>
+  <title>Winds of Sakura — High-Graphics WebGL Engine</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
-    body { overflow: hidden; background: #0d1117; font-family: 'Segoe UI', sans-serif; color: #f5e6c8; }
-    #canvas-container { width: 100vw; height: 100vh; display: block; }
+    body { overflow: hidden; background: #090d16; font-family: 'Segoe UI', system-ui, sans-serif; color: #f8fafc; }
+    #canvas-container { width: 100vw; height: 100vh; }
 
-    /* House Floating Nameplates */
+    /* Named House & Castle Floating Tags */
     .house-label {
-      background: rgba(18, 22, 33, 0.82);
-      border: 1px solid #d4af37;
-      color: #f8e5b5;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.85), rgba(30, 41, 59, 0.75));
+      border: 1px solid rgba(251, 191, 36, 0.7);
+      color: #fef3c7;
       padding: 6px 14px;
-      border-radius: 4px;
+      border-radius: 6px;
       font-size: 13px;
-      letter-spacing: 1px;
+      font-weight: 600;
+      letter-spacing: 0.8px;
       text-align: center;
-      box-shadow: 0 4px 15px rgba(0,0,0,0.6);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+      backdrop-filter: blur(6px);
       pointer-events: none;
-      backdrop-filter: blur(4px);
     }
     .house-label span {
       display: block;
       font-size: 10px;
-      color: #a8b5c9;
+      font-weight: 400;
+      color: #93c5fd;
       margin-top: 2px;
     }
 
-    /* Minimalist Wuxia HUD */
+    /* HUD */
     #hud {
       position: fixed;
-      top: 20px;
-      left: 20px;
-      background: rgba(15, 19, 28, 0.78);
-      border-left: 3px solid #d4af37;
-      padding: 14px 18px;
+      top: 18px;
+      left: 18px;
+      background: rgba(10, 15, 28, 0.72);
+      border-left: 3px solid #38bdf8;
+      padding: 12px 16px;
       border-radius: 0 8px 8px 0;
-      backdrop-filter: blur(6px);
-      max-width: 300px;
+      backdrop-filter: blur(8px);
+      font-size: 12px;
+      line-height: 1.6;
+      z-index: 10;
     }
-    #hud h1 { font-size: 16px; color: #ffd97d; letter-spacing: 1.5px; text-transform: uppercase; }
-    #hud p { font-size: 12px; color: #cbd5e1; margin-top: 6px; line-height: 1.5; }
+    #hud h1 { font-size: 15px; color: #7dd3fc; letter-spacing: 1.2px; text-transform: uppercase; margin-bottom: 4px; }
     .key {
-      display: inline-block;
-      background: rgba(212, 175, 55, 0.2);
-      border: 1px solid #d4af37;
-      padding: 1px 6px;
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      padding: 1px 5px;
       border-radius: 3px;
-      font-size: 11px;
-      color: #ffd97d;
+      color: #bae6fd;
+      font-weight: 600;
     }
 
-    /* Action Buttons (Bottom) */
+    /* Bottom Action Bar */
     #controls {
       position: fixed;
-      bottom: 24px;
+      bottom: 22px;
       left: 50%;
       transform: translateX(-50%);
       display: flex;
-      gap: 12px;
+      gap: 10px;
+      z-index: 10;
       flex-wrap: wrap;
       justify-content: center;
     }
     .btn {
-      background: rgba(20, 26, 38, 0.88);
-      border: 1px solid #d4af37;
-      color: #f8e5b5;
-      padding: 10px 18px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(251, 191, 36, 0.65);
+      color: #fef3c7;
+      padding: 9px 16px;
       border-radius: 6px;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-      letter-spacing: 0.8px;
-      transition: all 0.2s;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+      letter-spacing: 0.6px;
+      backdrop-filter: blur(6px);
+      transition: 0.2s;
     }
-    .btn:hover { background: #d4af37; color: #0f131c; }
-    .btn.active { background: #d4af37; color: #0f131c; box-shadow: 0 0 15px rgba(212,175,55,0.6); }
+    .btn:hover, .btn.active {
+      background: #f59e0b;
+      color: #0f172a;
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.65);
+    }
 
     #view-banner {
       position: fixed;
-      top: 24px;
-      right: 24px;
-      background: rgba(15, 19, 28, 0.85);
-      border: 1px solid #d4af37;
-      padding: 10px 16px;
+      top: 20px;
+      right: 20px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid #f59e0b;
+      padding: 8px 14px;
       border-radius: 6px;
-      font-size: 13px;
-      color: #ffd97d;
+      font-size: 12px;
+      color: #fde68a;
       display: none;
+      z-index: 10;
     }
   </style>
-  <!-- Import Map for Three.js -->
+
   <script type="importmap">
     {
       "imports": {
@@ -108,13 +115,11 @@
   <div id="canvas-container"></div>
 
   <div id="hud">
-    <h1>Winds of Sakura</h1>
-    <p>
-      <span class="key">W A S D</span> Move &nbsp;|&nbsp; <span class="key">F</span> Fly / Land<br>
-      <span class="key">Space</span> Up &nbsp;|&nbsp; <span class="key">Shift</span> Down<br>
-      <span class="key">E</span> Sword Show Pose &nbsp;|&nbsp; <span class="key">C</span> Boy / Girl<br>
-      <span class="key">V</span> Scenic House View &nbsp;|&nbsp; <b>Mouse</b> Rotate
-    </p>
+    <h1>Winds of Sakura • WebGL</h1>
+    <span class="key">W A S D</span> Move &nbsp;|&nbsp; <span class="key">F</span> Fly / Land<br>
+    <span class="key">Space</span> Up &nbsp;|&nbsp; <span class="key">Shift</span> Down<br>
+    <span class="key">E</span> Sword Show &nbsp;|&nbsp; <span class="key">C</span> Boy / Girl<br>
+    <span class="key">V</span> Scenic House View &nbsp;|&nbsp; <b>Mouse</b> Orbit
   </div>
 
   <div id="view-banner">Scenic View Active — Press V to Exit</div>
@@ -122,27 +127,37 @@
   <div id="controls">
     <button class="btn" id="btn-char">Character: Girl</button>
     <button class="btn" id="btn-fly">Fly Mode (F)</button>
-    <button class="btn" id="btn-pose">Sword Pose (E)</button>
-    <button class="btn" id="btn-view">House View (V)</button>
+    <button class="btn" id="btn-pose">Sword Show (E)</button>
+    <button class="btn" id="btn-view">Scenic View (V)</button>
   </div>
 
   <script type="module">
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { Water } from 'three/addons/objects/Water.js';
+    import { Sky } from 'three/addons/objects/Sky.js';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
     import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 
-    // 1. SCENE, CAMERA & RENDERERS
+    // ==========================================
+    // 1. RENDERER, SCENE & COLOR GRADING SETUP
+    // ==========================================
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x23293a);
-    scene.fog = new THREE.FogExp2(0x2b3247, 0.0085); // Where Winds Meet misty atmosphere
+    scene.fog = new THREE.FogExp2(0x9ec5e8, 0.0042); // Atmospheric sky-blue valley mist
 
-    const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 500);
-    camera.position.set(0, 6, 14);
+    const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.set(0, 8, 22);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; // Cinematic Color Grading
+    renderer.toneMappingExposure = 1.05;
     document.getElementById('canvas-container').appendChild(renderer.domElement);
 
     const labelRenderer = new CSS2DRenderer();
@@ -154,264 +169,532 @@
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
-    controls.maxPolarAngle = Math.PI / 2 - 0.03;
+    controls.dampingFactor = 0.06;
+    controls.maxPolarAngle = Math.PI / 2 - 0.02;
     controls.minDistance = 4;
-    controls.maxDistance = 35;
+    controls.maxDistance = 65;
 
-    // 2. GOLDEN HOUR / MOONLIT WUXIA LIGHTING
-    const hemiLight = new THREE.HemisphereLight(0xffdfb8, 0x1e2638, 1.1);
+    // ==========================================
+    // 2. SKY BLUE ATMOSPHERIC SHADER & LIGHTING
+    // ==========================================
+    const sky = new Sky();
+    sky.scale.setScalar(1000);
+    scene.add(sky);
+
+    const skyUniforms = sky.material.uniforms;
+    skyUniforms['turbidity'].value = 6.5;
+    skyUniforms['rayleigh'].value = 2.4;
+    skyUniforms['mieCoefficient'].value = 0.005;
+    skyUniforms['mieDirectionalG'].value = 0.82;
+
+    const sun = new THREE.Vector3();
+    const phi = THREE.MathUtils.degToRad(90 - 28); // Golden-blue sky elevation
+    const theta = THREE.MathUtils.degToRad(145);
+    sun.setFromSphericalCoords(1, phi, theta);
+    skyUniforms['sunPosition'].value.copy(sun);
+
+    const hemiLight = new THREE.HemisphereLight(0x87ceeb, 0x2d3a2e, 1.15);
     scene.add(hemiLight);
 
-    const dirLight = new THREE.DirectionalLight(0xffcf87, 2.2);
-    dirLight.position.set(40, 65, 30);
+    const dirLight = new THREE.DirectionalLight(0xfff1d6, 2.8);
+    dirLight.position.copy(sun).multiplyScalar(120);
     dirLight.castShadow = true;
     dirLight.shadow.mapSize.set(2048, 2048);
+    dirLight.shadow.camera.near = 10;
+    dirLight.shadow.camera.far = 300;
+    const d = 75;
+    dirLight.shadow.camera.left = -d;
+    dirLight.shadow.camera.right = d;
+    dirLight.shadow.camera.top = d;
+    dirLight.shadow.camera.bottom = -d;
+    dirLight.shadow.bias = -0.0005;
     scene.add(dirLight);
 
-    // 3. TERRAIN & DISTANT JAPANESE MOUNTAINS
-    const groundGeo = new THREE.PlaneGeometry(300, 300, 80, 80);
-    groundGeo.rotateX(-Math.PI / 2);
-    const pos = groundGeo.attributes.position;
-    for (let i = 0; i < pos.count; i++) {
-      const x = pos.getX(i);
-      const z = pos.getZ(i);
-      const dist = Math.sqrt(x * x + z * z);
-      // Keep center valley flat, raise outer edges into misty mountains
-      if (dist > 45) {
-        const mountainHeight = Math.pow((dist - 45) * 0.25, 1.55) * (0.6 + 0.4 * Math.sin(x * 0.08) * Math.cos(z * 0.08));
-        pos.setY(i, mountainHeight);
-      }
+    // ==========================================
+    // 3. FBM NOISE DISPLACEMENT & SNOW MOUNTAINS
+    // ==========================================
+    function hash(x, z) {
+      return Math.sin(x * 127.1 + z * 311.7) * 43758.5453123 % 1;
     }
-    groundGeo.computeVertexNormals();
-    const groundMat = new THREE.MeshStandardMaterial({ color: 0x24332a, roughness: 0.9 });
-    const ground = new THREE.Mesh(groundGeo, groundMat);
-    ground.receiveShadow = true;
-    scene.add(ground);
+    function noise(x, z) {
+      const ix = Math.floor(x), iz = Math.floor(z);
+      const fx = x - ix, fz = z - iz;
+      const ux = fx * fx * (3 - 2 * fx), uz = fz * fz * (3 - 2 * fz);
+      const a = Math.abs(hash(ix, iz)), b = Math.abs(hash(ix + 1, iz));
+      const c = Math.abs(hash(ix, iz + 1)), d = Math.abs(hash(ix + 1, iz + 1));
+      return a + (b - a) * ux + (c - a) * uz + (a - b - c + d) * ux * uz;
+    }
+    function fbm(x, z) {
+      let val = 0, amp = 0.5, freq = 0.025;
+      for (let i = 0; i < 5; i++) {
+        val += amp * noise(x * freq, z * freq);
+        freq *= 2.05;
+        amp *= 0.5;
+      }
+      return val;
+    }
 
-    // 4. NAMED JAPANESE HOUSES WITH SCENIC VIEWPOINTS
+    const terrainGeo = new THREE.PlaneGeometry(360, 360, 160, 160);
+    terrainGeo.rotateX(-Math.PI / 2);
+    const posAttr = terrainGeo.attributes.position;
+    const colors = [];
+
+    for (let i = 0; i < posAttr.count; i++) {
+      const x = posAttr.getX(i);
+      const z = posAttr.getZ(i);
+      const distFromCenter = Math.sqrt(x * x + z * z);
+
+      // Lake basin on the right-front, flat meadow in center, tall alpine mountains at back/edges
+      let height = 0;
+      const lakeDist = Math.hypot(x - 24, z - 12);
+
+      if (lakeDist < 26) {
+        height = -2.2 * (1 - lakeDist / 26); // Lake bed
+      } else if (distFromCenter > 38) {
+        const ridge = Math.pow((distFromCenter - 38) * 0.16, 1.65);
+        height = ridge * (0.4 + fbm(x, z) * 1.8);
+      } else {
+        height = (fbm(x * 1.5, z * 1.5) - 0.35) * 1.2;
+      }
+
+      posAttr.setY(i, height);
+
+      // PBR Vertex Coloring: Sand/Mud -> Lush Moss Grass -> Cliff Rock -> Snow Peaks
+      const c = new THREE.Color();
+      if (height < -0.2) c.setHex(0x3b352c);
+      else if (height < 4.5) c.setHex(0x2f4f2f);
+      else if (height < 16.0) c.setHex(0x57534e);
+      else c.setHex(0xf1f5f9); // Snow-capped peaks like Screenshot 1
+      colors.push(c.r, c.g, c.b);
+    }
+
+    terrainGeo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    terrainGeo.computeVertexNormals();
+
+    const terrainMat = new THREE.MeshStandardMaterial({
+      vertexColors: true,
+      roughness: 0.88,
+      metalness: 0.05
+    });
+    const terrain = new THREE.Mesh(terrainGeo, terrainMat);
+    terrain.receiveShadow = true;
+    scene.add(terrain);
+
+    // ==========================================
+    // 4. REALISTIC WATER SHADER & WATERFALL
+    // ==========================================
+    const waterGeometry = new THREE.PlaneGeometry(140, 140);
+    const water = new Water(waterGeometry, {
+      textureWidth: 512,
+      textureHeight: 512,
+      waterNormals: new THREE.TextureLoader().load(
+        'https://threejs.org/examples/textures/waternormals.jpg',
+        (texture) => { texture.wrapS = texture.wrapT = THREE.RepeatWrapping; }
+      ),
+      sunDirection: dirLight.position.clone().normalize(),
+      sunColor: 0xffffff,
+      waterColor: 0x0e3b4e,
+      distortionScale: 2.8,
+      fog: true
+    });
+    water.rotation.x = -Math.PI / 2;
+    water.position.set(24, -0.35, 12);
+    scene.add(water);
+
+    // Cliff & Animated Waterfall Shader (Matching Screenshot 1)
+    const cliff = new THREE.Mesh(
+      new THREE.CylinderGeometry(8, 12, 22, 9),
+      new THREE.MeshStandardMaterial({ color: 0x5c4938, roughness: 0.95 })
+    );
+    cliff.position.set(42, 9, -8);
+    cliff.castShadow = true;
+    cliff.receiveShadow = true;
+    scene.add(cliff);
+
+    const waterfallMat = new THREE.ShaderMaterial({
+      uniforms: { time: { value: 0 } },
+      vertexShader: `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform float time;
+        varying vec2 vUv;
+        float rand(vec2 co){ return fract(sin(dot(co.xy ,vec2(12.9898,78.233))) * 43758.5453); }
+        void main() {
+          float streak = sin(vUv.x * 45.0 + rand(vec2(floor(vUv.x * 30.0), 1.0)) * 6.0) * 0.5 + 0.5;
+          float flow = fract(vUv.y * 3.0 + time * 1.8);
+          float foam = smoothstep(0.2, 0.9, streak * flow + (1.0 - vUv.y) * 0.45);
+          vec3 col = mix(vec3(0.55, 0.82, 0.98), vec3(1.0, 1.0, 1.0), foam);
+          gl_FragColor = vec4(col, 0.88);
+        }
+      `,
+      transparent: true
+    });
+    const waterfall = new THREE.Mesh(new THREE.PlaneGeometry(4.5, 19), waterfallMat);
+    waterfall.position.set(35.5, 8.8, -3);
+    waterfall.rotation.y = -0.55;
+    scene.add(waterfall);
+
+    // ==========================================
+    // 5. VOLUMETRIC LIGHT RAYS (GOD RAYS)
+    // ==========================================
+    const rayGeo = new THREE.PlaneGeometry(18, 65);
+    const rayMat = new THREE.ShaderMaterial({
+      uniforms: { color: { value: new THREE.Color(0xfff4d2) } },
+      vertexShader: `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 color;
+        varying vec2 vUv;
+        void main() {
+          float edgeFade = sin(vUv.x * 3.14159);
+          float vertFade = smoothstep(0.0, 0.85, vUv.y) * (1.0 - vUv.y);
+          gl_FragColor = vec4(color, edgeFade * vertFade * 0.14);
+        }
+      `,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide
+    });
+
+    for (let i = 0; i < 4; i++) {
+      const ray = new THREE.Mesh(rayGeo, rayMat);
+      ray.position.set(-15 + i * 16, 26, -22 - i * 4);
+      ray.rotation.z = -0.32;
+      ray.rotation.y = 0.25;
+      scene.add(ray);
+    }
+
+    // ==========================================
+    // 6. JAPANESE TENSHU CASTLE & NAMED HOUSES
+    // ==========================================
     const housesData = [
-      { name: "Sakura Pavilion", subtitle: "Cherry Blossom Sanctuary", pos: [-18, 0, -15], rot: 0.5, camOffset: [-10, 4.5, -5] },
-      { name: "Moonlight Tea House", subtitle: "Valley Vista Point", pos: [20, 0, -18], rot: -0.6, camOffset: [11, 5, -7] },
-      { name: "Blade Sanctuary", subtitle: "Way of the Katana", pos: [0, 0, -32], rot: 0, camOffset: [0, 5.5, -18] }
+      {
+        name: "Tenshu Sakura Castle",
+        subtitle: "Imperial Cherry Blossom Keep",
+        pos: [0, 0, -28],
+        rot: 0,
+        camOffset: [0, 8.5, -8],
+        isCastle: true
+      },
+      {
+        name: "Lakeside Lantern Cabin",
+        subtitle: "Waterfront Dock & Reflection View",
+        pos: [8, 0, 6],
+        rot: 0.7,
+        camOffset: [22, 4.2, 20],
+        isCastle: false
+      },
+      {
+        name: "Autumn Maple Villa",
+        subtitle: "Crimson Leaf Sanctuary",
+        pos: [-22, 0, -10],
+        rot: 0.45,
+        camOffset: [-12, 5.2, 2],
+        isCastle: false
+      }
     ];
 
     const houseObjects = [];
 
-    function createJapaneseHouse(data) {
+    function buildArchitecture(data) {
       const group = new THREE.Group();
       group.position.set(...data.pos);
       group.rotation.y = data.rot;
 
-      // Stone Base
-      const base = new THREE.Mesh(
-        new THREE.BoxGeometry(7, 0.6, 6),
-        new THREE.MeshStandardMaterial({ color: 0x475569 })
-      );
-      base.position.y = 0.3;
-      base.castShadow = true;
-      base.receiveShadow = true;
-      group.add(base);
+      if (data.isCastle) {
+        // Multi-tiered Japanese Castle (Matching Screenshot 2)
+        const stoneBase = new THREE.Mesh(
+          new THREE.CylinderGeometry(7.5, 9.2, 3.8, 4),
+          new THREE.MeshStandardMaterial({ color: 0x948979, roughness: 0.9 })
+        );
+        stoneBase.position.y = 1.9;
+        stoneBase.rotation.y = Math.PI / 4;
+        stoneBase.castShadow = true;
+        stoneBase.receiveShadow = true;
+        group.add(stoneBase);
 
-      // Wooden Walls & Shoji Screens
-      const walls = new THREE.Mesh(
-        new THREE.BoxGeometry(5.8, 3.2, 4.8),
-        new THREE.MeshStandardMaterial({ color: 0xf1e6d2 })
-      );
-      walls.position.y = 2.2;
-      walls.castShadow = true;
-      group.add(walls);
+        const tiers = [
+          { w: 8.2, h: 2.6, y: 5.0, roofW: 7.4 },
+          { w: 6.4, h: 2.4, y: 7.8, roofW: 5.8 },
+          { w: 4.6, h: 2.2, y: 10.4, roofW: 4.4 }
+        ];
 
-      // Dark Timber Pillars
-      const frame = new THREE.Mesh(
-        new THREE.BoxGeometry(6.0, 3.25, 5.0),
-        new THREE.MeshStandardMaterial({ color: 0x291d18, wireframe: false })
-      );
-      frame.scale.set(1.01, 0.2, 1.01);
-      frame.position.y = 3.6;
-      group.add(frame);
+        tiers.forEach((t, idx) => {
+          const wall = new THREE.Mesh(
+            new THREE.BoxGeometry(t.w, t.h, t.w),
+            new THREE.MeshStandardMaterial({ color: idx === 2 ? 0x3b2316 : 0xf8fafc, roughness: 0.6 })
+          );
+          wall.position.y = t.y;
+          wall.castShadow = true;
+          group.add(wall);
 
-      // Traditional Curved Pagoda Roof
-      const roof = new THREE.Mesh(
-        new THREE.ConeGeometry(5.4, 2.2, 4),
-        new THREE.MeshStandardMaterial({ color: 0x1e2536, roughness: 0.6 })
-      );
-      roof.position.y = 4.9;
-      roof.rotation.y = Math.PI / 4;
-      roof.castShadow = true;
-      group.add(roof);
+          // Teal-green curved Japanese tiled roof
+          const roof = new THREE.Mesh(
+            new THREE.ConeGeometry(t.roofW, 1.7, 4),
+            new THREE.MeshStandardMaterial({ color: 0x3c6e63, roughness: 0.45, metalness: 0.15 })
+          );
+          roof.position.y = t.y + t.h * 0.5 + 0.65;
+          roof.rotation.y = Math.PI / 4;
+          roof.castShadow = true;
+          group.add(roof);
+        });
 
-      // Warm Lantern Glow inside
-      const lantern = new THREE.PointLight(0xffaa44, 3, 12);
-      lantern.position.set(0, 2.5, 2.8);
-      group.add(lantern);
+        // Golden Shachihoko Roof Ornaments
+        const goldMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.85, roughness: 0.2, emissive: 0x78350f });
+        const ornament = new THREE.Mesh(new THREE.OctahedronGeometry(0.45), goldMat);
+        ornament.position.y = 12.6;
+        group.add(ornament);
+      } else {
+        // Traditional Wooden Cabin / Villa with Glowing Shoji Windows
+        const base = new THREE.Mesh(
+          new THREE.BoxGeometry(6.2, 0.5, 5.2),
+          new THREE.MeshStandardMaterial({ color: 0x475569 })
+        );
+        base.position.y = 0.25;
+        group.add(base);
 
-      // Floating HTML Nameplate
+        const body = new THREE.Mesh(
+          new THREE.BoxGeometry(5.4, 2.8, 4.4),
+          new THREE.MeshStandardMaterial({ color: 0x4a2e1b, roughness: 0.8 })
+        );
+        body.position.y = 1.8;
+        body.castShadow = true;
+        group.add(body);
+
+        // Warm Glowing Shoji Windows (Bloom Trigger)
+        const winMat = new THREE.MeshBasicMaterial({ color: 0xffdd88 });
+        const win1 = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1), winMat);
+        win1.position.set(-1.2, 1.9, 2.22);
+        const win2 = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.1), winMat);
+        win2.position.set(1.2, 1.9, 2.22);
+        group.add(win1, win2);
+
+        const roof = new THREE.Mesh(
+          new THREE.ConeGeometry(4.8, 2.0, 4),
+          new THREE.MeshStandardMaterial({ color: 0x292524, roughness: 0.7 })
+        );
+        roof.position.y = 4.1;
+        roof.rotation.y = Math.PI / 4;
+        roof.castShadow = true;
+        group.add(roof);
+
+        const lanternLight = new THREE.PointLight(0xffb74d, 4, 14);
+        lanternLight.position.set(0, 2.2, 3.0);
+        group.add(lanternLight);
+      }
+
+      // Floating Nameplate
       const div = document.createElement('div');
       div.className = 'house-label';
       div.innerHTML = `${data.name}<span>${data.subtitle}</span>`;
       const label = new CSS2DObject(div);
-      label.position.set(0, 6.8, 0);
+      label.position.set(0, data.isCastle ? 14.2 : 5.8, 0);
       group.add(label);
 
       scene.add(group);
       houseObjects.push({ ...data, group });
     }
 
-    housesData.forEach(createJapaneseHouse);
+    housesData.forEach(buildArchitecture);
 
-    // 5. CHERRY BLOSSOM (SAKURA) TREES & FALLING PETALS
-    function createSakuraTree(x, z) {
+    // ==========================================
+    // 7. INSTANCED FOLIAGE (GRASS, FLOWERS, TREES)
+    // ==========================================
+    const dummy = new THREE.Object3D();
+
+    // A) Instanced Lush Grass & Purple Lupine Flowers (3,500 instances)
+    const grassCount = 3500;
+    const grassGeo = new THREE.ConeGeometry(0.08, 0.65, 4);
+    grassGeo.translate(0, 0.32, 0);
+    const grassMat = new THREE.MeshStandardMaterial({ roughness: 0.8 });
+    const grassMesh = new THREE.InstancedMesh(grassGeo, grassMat, grassCount);
+    const gColor = new THREE.Color();
+
+    for (let i = 0; i < grassCount; i++) {
+      const x = (Math.random() - 0.5) * 85;
+      const z = (Math.random() - 0.5) * 85;
+      if (Math.hypot(x - 24, z - 12) < 25) continue; // Keep out of lake
+
+      dummy.position.set(x, 0, z);
+      dummy.rotation.y = Math.random() * Math.PI;
+      const scale = 0.7 + Math.random() * 1.1;
+      dummy.scale.set(scale, scale, scale);
+      dummy.updateMatrix();
+      grassMesh.setMatrixAt(i, dummy.matrix);
+
+      // Mix green grass with purple/pink lupine flowers from Screenshot 1
+      if (Math.random() > 0.82) gColor.setHex(0xc084fc);
+      else gColor.setHex(0x3f6212).offsetHSL(0, 0, (Math.random() - 0.5) * 0.1);
+      grassMesh.setColorAt(i, gColor);
+    }
+    scene.add(grassMesh);
+
+    // B) Japanese Sakura, Autumn Maple & Pine Trees
+    function createStylizedTree(x, z, paletteHex) {
       const tree = new THREE.Group();
       tree.position.set(x, 0, z);
 
       const trunk = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.2, 0.35, 3.5, 7),
-        new THREE.MeshStandardMaterial({ color: 0x3b2820 })
+        new THREE.CylinderGeometry(0.18, 0.36, 3.6, 7),
+        new THREE.MeshStandardMaterial({ color: 0x3e2723, roughness: 0.9 })
       );
-      trunk.position.y = 1.75;
+      trunk.position.y = 1.8;
       trunk.castShadow = true;
       tree.add(trunk);
 
-      const blossomMat = new THREE.MeshStandardMaterial({ color: 0xff9ebb, roughness: 0.8 });
-      const b1 = new THREE.Mesh(new THREE.DodecahedronGeometry(2.1, 1), blossomMat);
-      b1.position.set(0, 4.2, 0);
-      const b2 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.5, 1), blossomMat);
-      b2.position.set(1.2, 3.6, 0.6);
-      const b3 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.4, 1), blossomMat);
-      b3.position.set(-1.1, 3.8, -0.5);
-      tree.add(b1, b2, b3);
+      const leafMat = new THREE.MeshStandardMaterial({ color: paletteHex, roughness: 0.75 });
+      const offsets = [[0, 4.3, 0, 2.2], [1.3, 3.6, 0.7, 1.5], [-1.2, 3.8, -0.6, 1.6], [0.4, 4.9, -0.8, 1.4]];
+      offsets.forEach(([ox, oy, oz, r]) => {
+        const crown = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 1), leafMat);
+        crown.position.set(ox, oy, oz);
+        crown.castShadow = true;
+        tree.add(crown);
+      });
 
       scene.add(tree);
     }
 
-    const treeCoords = [
-      [-10, -8], [-25, -10], [-14, -24], [12, -10], [27, -14],
-      [16, -26], [-8, -30], [9, -33], [-22, 6], [22, 8], [-12, 14], [14, 15]
+    const treeSpecs = [
+      [-11, -24, 0xffb7c5], [11, -24, 0xff9ebb], [-15, -18, 0xd97706],
+      [15, -18, 0xdc2626], [-28, -6, 0xea580c], [-16, -4, 0xffcdd2],
+      [-6, 8, 0x2e7d32], [2, 14, 0xffb7c5], [-18, 16, 0x1b5e20], [38, -22, 0x1b5e20]
     ];
-    treeCoords.forEach(([x, z]) => createSakuraTree(x, z));
+    treeSpecs.forEach(([x, z, col]) => createStylizedTree(x, z, col));
 
-    // Falling Sakura Petals Particle System
-    const petalCount = 600;
+    // ==========================================
+    // 8. PARTICLE SYSTEMS (SAKURA PETALS & MIST)
+    // ==========================================
+    const petalCount = 900;
     const petalGeo = new THREE.BufferGeometry();
-    const petalPositions = new Float32Array(petalCount * 3);
+    const petalPos = new Float32Array(petalCount * 3);
     for (let i = 0; i < petalCount * 3; i += 3) {
-      petalPositions[i] = (Math.random() - 0.5) * 90;
-      petalPositions[i + 1] = Math.random() * 25;
-      petalPositions[i + 2] = (Math.random() - 0.5) * 90;
+      petalPos[i] = (Math.random() - 0.5) * 95;
+      petalPos[i + 1] = Math.random() * 28;
+      petalPos[i + 2] = (Math.random() - 0.5) * 95;
     }
-    petalGeo.setAttribute('position', new THREE.BufferAttribute(petalPositions, 3));
-    const petalMat = new THREE.PointsMaterial({ color: 0xffb7ce, size: 0.25, transparent: true, opacity: 0.85 });
+    petalGeo.setAttribute('position', new THREE.BufferAttribute(petalPos, 3));
+    const petalMat = new THREE.PointsMaterial({ color: 0xffc2d4, size: 0.24, transparent: true, opacity: 0.9 });
     const petals = new THREE.Points(petalGeo, petalMat);
     scene.add(petals);
 
-    // 6. CHARACTER (MATCHING YOUR NAVY HAORI, WHITE KIMONO & KATANA DESIGN)
-    // Note: Replace this procedural mesh with GLTFLoader when your boy.glb / girl.glb are ready
+    // ==========================================
+    // 9. ANIME BOY & GIRL SWORD CHARACTER
+    // ==========================================
     const player = new THREE.Group();
     scene.add(player);
 
-    // Body (White Inner Kimono + Navy Blue Haori Coat)
     const torso = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.32, 0.42, 1.1, 12),
-      new THREE.MeshStandardMaterial({ color: 0x263147 }) // Navy Haori
+      new THREE.CylinderGeometry(0.32, 0.42, 1.1, 14),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 }) // Navy Haori
     );
     torso.position.y = 1.35;
     torso.castShadow = true;
     player.add(torso);
 
-    const innerShirt = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.25, 0.28, 1.05, 12),
-      new THREE.MeshStandardMaterial({ color: 0xf1f5f9 }) // White Kimono
+    const innerKimono = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.25, 0.28, 1.05, 14),
+      new THREE.MeshStandardMaterial({ color: 0xf8fafc })
     );
-    innerShirt.position.set(0, 1.36, 0.08);
-    player.add(innerShirt);
+    innerKimono.position.set(0, 1.36, 0.08);
+    player.add(innerKimono);
 
-    // Hakama Pants (Charcoal Black)
     const pants = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.38, 0.48, 0.85, 12),
-      new THREE.MeshStandardMaterial({ color: 0x1e2028 })
+      new THREE.CylinderGeometry(0.38, 0.48, 0.85, 14),
+      new THREE.MeshStandardMaterial({ color: 0x0f172a })
     );
     pants.position.y = 0.55;
     pants.castShadow = true;
     player.add(pants);
 
-    // Head
     const head = new THREE.Mesh(
-      new THREE.SphereGeometry(0.28, 16, 16),
+      new THREE.SphereGeometry(0.27, 18, 18),
       new THREE.MeshStandardMaterial({ color: 0xffdec7 })
     );
     head.position.y = 2.18;
     head.castShadow = true;
     player.add(head);
 
-    // Hair (Base + Girl's High Ponytail)
-    const hairBase = new THREE.Mesh(
-      new THREE.SphereGeometry(0.30, 16, 16),
-      new THREE.MeshStandardMaterial({ color: 0x1a1c23 })
+    const hair = new THREE.Mesh(
+      new THREE.SphereGeometry(0.29, 18, 18),
+      new THREE.MeshStandardMaterial({ color: 0x111827 })
     );
-    hairBase.position.set(0, 2.23, -0.03);
-    player.add(hairBase);
+    hair.position.set(0, 2.23, -0.03);
+    player.add(hair);
 
     const ponytail = new THREE.Mesh(
-      new THREE.ConeGeometry(0.14, 0.65, 10),
-      new THREE.MeshStandardMaterial({ color: 0x1a1c23 })
+      new THREE.ConeGeometry(0.13, 0.65, 12),
+      new THREE.MeshStandardMaterial({ color: 0x111827 })
     );
-    ponytail.position.set(0, 2.15, -0.35);
+    ponytail.position.set(0, 2.15, -0.34);
     ponytail.rotation.x = -0.45;
     player.add(ponytail);
 
-    // Right Arm & Katana Sword (For Show Pose)
+    // Katana Arm Pivot
     const rightArmPivot = new THREE.Group();
     rightArmPivot.position.set(-0.42, 1.78, 0);
     player.add(rightArmPivot);
 
     const rightArm = new THREE.Mesh(
       new THREE.CylinderGeometry(0.1, 0.12, 0.75, 10),
-      new THREE.MeshStandardMaterial({ color: 0x263147 })
+      new THREE.MeshStandardMaterial({ color: 0x1e293b })
     );
     rightArm.position.y = -0.32;
     rightArmPivot.add(rightArm);
 
-    // Katana (Black & Gold Hilt + Glowing Steel Blade)
-    const katanaGroup = new THREE.Group();
-    katanaGroup.position.set(0, -0.68, 0.15);
-    katanaGroup.rotation.x = Math.PI / 2.3;
-    rightArmPivot.add(katanaGroup);
+    const katana = new THREE.Group();
+    katana.position.set(0, -0.68, 0.15);
+    katana.rotation.x = Math.PI / 2.3;
+    rightArmPivot.add(katana);
 
-    const hilt = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.035, 0.035, 0.45, 8),
-      new THREE.MeshStandardMaterial({ color: 0x111111 })
-    );
-    katanaGroup.add(hilt);
-
-    const guard = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.09, 0.09, 0.03, 12),
-      new THREE.MeshStandardMaterial({ color: 0xd4af37, metalness: 0.8, roughness: 0.2 })
-    );
+    const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.45, 8), new THREE.MeshStandardMaterial({ color: 0x090d16 }));
+    const guard = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.03, 12), new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.9, roughness: 0.2 }));
     guard.position.y = 0.23;
-    katanaGroup.add(guard);
-
     const blade = new THREE.Mesh(
       new THREE.BoxGeometry(0.02, 1.65, 0.06),
-      new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9, roughness: 0.15 })
+      new THREE.MeshStandardMaterial({ color: 0xe0f2fe, metalness: 0.95, roughness: 0.1, emissive: 0x38bdf8, emissiveIntensity: 0.35 })
     );
     blade.position.y = 1.05;
-    katanaGroup.add(blade);
+    katana.add(hilt, guard, blade);
 
-    // Aura Ring under feet when flying
-    const flightAura = new THREE.Mesh(
-      new THREE.RingGeometry(0.5, 0.75, 32),
-      new THREE.MeshBasicMaterial({ color: 0xffd97d, side: THREE.DoubleSide, transparent: true, opacity: 0.0 })
+    const flightRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.55, 0.8, 32),
+      new THREE.MeshBasicMaterial({ color: 0xfbbf24, side: THREE.DoubleSide, transparent: true, opacity: 0 })
     );
-    flightAura.rotation.x = Math.PI / 2;
-    flightAura.position.y = 0.08;
-    player.add(flightAura);
+    flightRing.rotation.x = Math.PI / 2;
+    flightRing.position.y = 0.06;
+    player.add(flightRing);
 
-    // 7. GAME STATE & CONTROLS
+    // ==========================================
+    // 10. POST-PROCESSING: BLOOM + COLOR GRADING
+    // ==========================================
+    const composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+
+    const bloomPass = new UnrealBloomPass(
+      new THREE.Vector2(window.innerWidth, window.innerHeight),
+      0.42, // Bloom strength
+      0.65, // Radius
+      0.85  // Threshold
+    );
+    composer.addPass(bloomPass);
+    composer.addPass(new OutputPass());
+
+    // ==========================================
+    // 11. CONTROLS & GAME LOOP
+    // ==========================================
     const keys = {};
-    let isFlying = false;
-    let isSwordPose = false;
-    let isGirl = true;
-    let activeHouseView = null;
+    let isFlying = false, isSwordPose = false, isGirl = true, activeHouseView = null;
 
     const btnChar = document.getElementById('btn-char');
     const btnFly = document.getElementById('btn-fly');
@@ -419,36 +702,31 @@
     const btnView = document.getElementById('btn-view');
     const viewBanner = document.getElementById('view-banner');
 
-    function toggleCharacter() {
+    function toggleChar() {
       isGirl = !isGirl;
-      ponytail.visible = isGirl; // Girl has ponytail, Boy has short hair
+      ponytail.visible = isGirl;
       btnChar.textContent = `Character: ${isGirl ? 'Girl' : 'Boy'}`;
     }
-
     function toggleFly() {
       isFlying = !isFlying;
       btnFly.classList.toggle('active', isFlying);
-      flightAura.material.opacity = isFlying ? 0.65 : 0.0;
+      flightRing.material.opacity = isFlying ? 0.75 : 0;
     }
-
-    function toggleSwordPose() {
+    function togglePose() {
       isSwordPose = !isSwordPose;
       btnPose.classList.toggle('active', isSwordPose);
     }
-
-    function toggleHouseView() {
+    function toggleView() {
       if (activeHouseView) {
         activeHouseView = null;
         viewBanner.style.display = 'none';
         btnView.classList.remove('active');
         return;
       }
-      // Find nearest house
-      let nearest = houseObjects[0];
-      let minDist = Infinity;
+      let nearest = houseObjects[0], minD = Infinity;
       houseObjects.forEach(h => {
         const d = player.position.distanceTo(h.group.position);
-        if (d < minDist) { minDist = d; nearest = h; }
+        if (d < minD) { minD = d; nearest = h; }
       });
       activeHouseView = nearest;
       viewBanner.textContent = `Viewing: ${nearest.name} — Press V to Exit`;
@@ -456,18 +734,18 @@
       btnView.classList.add('active');
     }
 
-    btnChar.onclick = toggleCharacter;
+    btnChar.onclick = toggleChar;
     btnFly.onclick = toggleFly;
-    btnPose.onclick = toggleSwordPose;
-    btnView.onclick = toggleHouseView;
+    btnPose.onclick = togglePose;
+    btnView.onclick = toggleView;
 
     window.addEventListener('keydown', (e) => {
       const k = e.key.toLowerCase();
       keys[k] = true;
       if (k === 'f') toggleFly();
-      if (k === 'e') toggleSwordPose();
-      if (k === 'c') toggleCharacter();
-      if (k === 'v') toggleHouseView();
+      if (k === 'e') togglePose();
+      if (k === 'c') toggleChar();
+      if (k === 'v') toggleView();
     });
     window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
 
@@ -475,10 +753,10 @@
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
+      composer.setSize(window.innerWidth, window.innerHeight);
       labelRenderer.setSize(window.innerWidth, window.innerHeight);
     });
 
-    // 8. ANIMATION & GAME LOOP
     const clock = new THREE.Clock();
 
     function animate() {
@@ -486,20 +764,24 @@
       const dt = clock.getDelta();
       const elapsed = clock.getElapsedTime();
 
-      // Animate Falling Sakura Petals
+      // Update Water & Waterfall Shaders
+      water.material.uniforms['time'].value += dt * 0.7;
+      waterfallMat.uniforms['time'].value = elapsed;
+
+      // Update Sakura Petals
       const pArr = petals.geometry.attributes.position.array;
       for (let i = 0; i < pArr.length; i += 3) {
-        pArr[i] -= 0.02;
-        pArr[i + 1] -= 0.035;
+        pArr[i] -= 0.025;
+        pArr[i + 1] -= 0.032;
         if (pArr[i + 1] < 0) {
-          pArr[i + 1] = 22;
-          pArr[i] = (Math.random() - 0.5) * 90;
+          pArr[i + 1] = 26;
+          pArr[i] = (Math.random() - 0.5) * 95;
         }
       }
       petals.geometry.attributes.position.needsUpdate = true;
 
-      // Player Movement (Camera-relative)
-      const speed = isFlying ? 14 : 7;
+      // Player Movement
+      const speed = isFlying ? 15 : 7.5;
       const moveDir = new THREE.Vector3();
       const forward = new THREE.Vector3();
       camera.getWorldDirection(forward);
@@ -516,39 +798,34 @@
         moveDir.normalize();
         player.position.addScaledVector(moveDir, speed * dt);
         const targetAngle = Math.atan2(moveDir.x, moveDir.z);
-        player.rotation.y = THREE.MathUtils.lerp(player.rotation.y, targetAngle, 0.15);
+        player.rotation.y = THREE.MathUtils.lerp(player.rotation.y, targetAngle, 0.16);
       }
 
-      // Flight Altitude & Hover Physics
+      // Flight Physics
       if (isFlying) {
-        if (keys[' ']) player.position.y += 9 * dt;
-        if (keys['shift']) player.position.y = Math.max(1.2, player.position.y - 9 * dt);
-        if (player.position.y < 1.2) player.position.y = THREE.MathUtils.lerp(player.position.y, 2.2, 0.08);
-        // Gentle floating bob
-        player.position.y += Math.sin(elapsed * 3) * 0.008;
-        flightAura.rotation.z += 2 * dt;
+        if (keys[' ']) player.position.y += 10 * dt;
+        if (keys['shift']) player.position.y = Math.max(1.2, player.position.y - 10 * dt);
+        if (player.position.y < 1.2) player.position.y = THREE.MathUtils.lerp(player.position.y, 2.5, 0.08);
+        player.position.y += Math.sin(elapsed * 3.2) * 0.008;
+        flightRing.rotation.z += 2.5 * dt;
       } else {
-        player.position.y = THREE.MathUtils.lerp(player.position.y, 0, 0.12);
+        player.position.y = THREE.MathUtils.lerp(player.position.y, 0, 0.14);
       }
 
-      // Sword Show-Off Pose Animation
-      const targetArmX = isSwordPose ? -1.15 : 0;
-      const targetArmZ = isSwordPose ? -0.35 : 0;
-      rightArmPivot.rotation.x = THREE.MathUtils.lerp(rightArmPivot.rotation.x, targetArmX, 0.12);
-      rightArmPivot.rotation.z = THREE.MathUtils.lerp(rightArmPivot.rotation.z, targetArmZ, 0.12);
+      // Sword Show Pose
+      rightArmPivot.rotation.x = THREE.MathUtils.lerp(rightArmPivot.rotation.x, isSwordPose ? -1.2 : 0, 0.12);
+      rightArmPivot.rotation.z = THREE.MathUtils.lerp(rightArmPivot.rotation.z, isSwordPose ? -0.4 : 0, 0.12);
 
-      // Camera Follow vs Scenic House View
+      // Camera & Scenic Viewpoints
       if (activeHouseView) {
-        const targetCamPos = new THREE.Vector3(...activeHouseView.camOffset);
-        camera.position.lerp(targetCamPos, 0.05);
-        controls.target.lerp(new THREE.Vector3(activeHouseView.pos[0], 2.5, activeHouseView.pos[2]), 0.05);
+        camera.position.lerp(new THREE.Vector3(...activeHouseView.camOffset), 0.05);
+        controls.target.lerp(new THREE.Vector3(activeHouseView.pos[0], 3.2, activeHouseView.pos[2]), 0.05);
       } else {
-        const desiredTarget = new THREE.Vector3(player.position.x, player.position.y + 1.8, player.position.z);
-        controls.target.lerp(desiredTarget, 0.12);
+        controls.target.lerp(new THREE.Vector3(player.position.x, player.position.y + 1.8, player.position.z), 0.12);
       }
 
       controls.update();
-      renderer.render(scene, camera);
+      composer.render(); // Renders Bloom + ACES Color Grading
       labelRenderer.render(scene, camera);
     }
 
